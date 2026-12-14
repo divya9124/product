@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Product Management</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: darkblue;
+        }
+
+        button {
+            display: block;
+            margin: 20px auto;
+            padding: 12px 25px;
+            background: darkblue;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        input {
+            display: block;
+            width: 40%;
+            padding: 12px;
+            margin: 20px auto;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background: darkblue;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #e8eef7;
+        }
+
+        #message {
+            text-align: center;
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Product Management</h1>
+
+    <button onclick="fetchProduct()">Fetch Product</button>
+
+    <input
+        type="text"
+        id="search"
+        placeholder="Search by ID, Product Name, Category or Price"
+        oninput="searchProduct()"
+    >
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Product Name</th>
+                <th>Category</th>
+                <th>Price</th>
+            </tr>
+        </thead>
+
+        <tbody id="data"></tbody>
+    </table>
+
+    <p id="message"></p>
+
+    <script>
+
+        let products = [];
+
+        // FETCH PRODUCT
+
+        function fetchProduct() {
+
+            fetch("http://localhost:5000/product")
+
+            .then(res => res.json())
+
+            .then(result => {
+
+                console.log(result);
+
+                products = result.data;
+
+                searchProduct();
+
+            })
+
+            .catch(err => {
+
+                console.log(err);
+
+                document.getElementById("message").innerHTML =
+                    "Unable to fetch product details";
+
+            });
+
+        }
+
+
+        // DISPLAY PRODUCT
+
+        function displayProduct(list) {
+
+            let output = "";
+
+            if (list.length === 0) {
+
+                document.getElementById("data").innerHTML = "";
+
+                document.getElementById("message").innerHTML =
+                    "No Product Found";
+
+                return;
+
+            }
+
+            list.forEach(p => {
+
+                output += `
+                    <tr>
+                        <td>${p.id ?? ""}</td>
+                        <td>${p.ProductName ?? ""}</td>
+                        <td>${p.Category ?? ""}</td>
+                        <td>${p.Price ?? ""}</td>
+                    </tr>
+                `;
+
+            });
+
+            document.getElementById("data").innerHTML = output;
+
+            document.getElementById("message").innerHTML = "";
+
+        }
+
+
+        // SEARCH PRODUCT
+
+        function searchProduct() {
+
+            let value = document.getElementById("search")
+                .value.toLowerCase().trim();
+
+            let filtered = products.filter(p => {
+
+                let id = String(p.id ?? "").toLowerCase();
+
+                let name = String(p.ProductName ?? "").toLowerCase();
+
+                let category = String(p.Category ?? "").toLowerCase();
+
+                let price = String(p.Price ?? "").toLowerCase();
+
+                return id.includes(value) ||
+                       name.includes(value) ||
+                       category.includes(value) ||
+                       price.includes(value);
+
+            });
+
+            displayProduct(filtered);
+
+        }
+
+    </script>
+
+</body>
+</html>
